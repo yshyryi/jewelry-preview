@@ -6,31 +6,10 @@
 <title>Прикраса — 3D прев'ю</title>
 <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
 <style>
-  html,body{margin:0;height:100%;background:radial-gradient(circle at 50% 40%,#2a2a2e,#0c0c0e);font-family:system-ui,sans-serif;color:#ddd;overflow:hidden}
+  html,body{margin:0;height:100%;background:radial-gradient(circle at 50% 40%,#2a2a2e,#0c0c0e);font-family:system-ui,sans-serif;color:#ddd}
   model-viewer{width:100%;height:100%;--poster-color:transparent}
-  model-viewer.draw,model-viewer.pin{cursor:crosshair;touch-action:none}
-  .hint{position:fixed;bottom:76px;left:0;right:0;text-align:center;font-size:13px;opacity:.65;pointer-events:none;padding:0 12px}
+  .hint{position:fixed;bottom:16px;left:0;right:0;text-align:center;font-size:14px;opacity:.7;pointer-events:none}
   h1{position:fixed;top:12px;left:16px;margin:0;font-size:16px;font-weight:500;opacity:.8}
-  .bar{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);display:flex;gap:6px;background:#1b1b1fcc;backdrop-filter:blur(8px);padding:6px;border-radius:14px;border:1px solid #333}
-  .bar button{background:none;border:0;color:#ddd;font-size:14px;padding:8px 11px;border-radius:9px;cursor:pointer;white-space:nowrap}
-  .bar button.on{background:#e4e4e8;color:#111}
-  .bar button:hover:not(.on){background:#ffffff18}
-  .dot{width:7px;height:7px;border-radius:50%;background:#ff3b5c;border:0;padding:0;pointer-events:none;transform:translate(-50%,-50%)}
-  .dot[data-visible=false]{opacity:0}
-  .pin{width:24px;height:24px;border-radius:50%;background:#ffcc33;color:#111;border:2px solid #fff;font:600 12px system-ui;padding:0;cursor:pointer;position:relative}
-  .pin[data-visible=false]{opacity:.25}
-  .pin .lbl{position:absolute;left:30px;top:50%;transform:translateY(-50%);background:#111e;color:#eee;font:400 13px system-ui;padding:6px 9px;border-radius:8px;white-space:pre-wrap;width:max-content;max-width:220px;text-align:left;pointer-events:none}
-  .toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#e4e4e8;color:#111;padding:8px 14px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none}
-  .toast.show{opacity:1}
-  .modal{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;z-index:10;padding:16px}
-  .modal.open{display:flex}
-  .card{background:#1d1d22;border:1px solid #3a3a40;border-radius:14px;padding:18px;max-width:440px;width:100%;font-size:14px;line-height:1.45}
-  .card ol{padding-left:20px;margin:10px 0}.card li{margin-bottom:6px}
-  .card textarea{width:100%;box-sizing:border-box;margin:10px 0;background:#111;color:#eee;border:1px solid #444;border-radius:8px;padding:8px;font:14px system-ui}
-  .row{display:flex;gap:8px;justify-content:flex-end}
-  .row button{background:#333;color:#eee;border:0;border-radius:8px;padding:8px 14px;font-size:14px;cursor:pointer}
-  .row button.pri{background:#e4e4e8;color:#111}
-  @media (max-width:520px){.bar button{padding:8px 7px;font-size:13px}.bar .t{display:none}}
 </style>
 </head>
 <body>
@@ -38,114 +17,16 @@
 <model-viewer id="mv" src="model.glb" camera-controls touch-action="pan-y"
   environment-image="neutral" exposure="1.1" shadow-intensity="0"
   tone-mapping="neutral" min-camera-orbit="auto auto 0.5%" interaction-prompt="none" orientation="0 90deg 0" auto-rotate auto-rotate-delay="1500" rotation-per-second="25deg"></model-viewer>
-<div class="hint" id="hint"></div>
-<div class="bar">
-  <button data-m="orbit" class="on">🖐<span class="t"> Крутити</span></button>
-  <button data-m="pin">📍<span class="t"> Коментар</span></button>
-  <button data-m="draw">✏️<span class="t"> Маркер</span></button>
-  <button id="undo" title="Скасувати">↩</button>
-  <button id="clear" title="Очистити все">🗑</button>
-  <button id="helpBtn" title="Інструкція">❔</button>
-  <button id="share">📤<span class="t"> Надіслати правки</span></button>
-</div>
-<div class="toast" id="toast"></div>
-<div class="modal" id="ask"><div class="card"><b>Коментар до цього місця</b>
-  <textarea id="askT" rows="3" placeholder="Напр.: зробити тоншим, прибрати цю лінію…"></textarea>
-  <div class="row"><button id="askNo">Скасувати</button><button id="askOk" class="pri">Додати</button></div></div></div>
-<div class="modal" id="help"><div class="card"><b>Як залишити правки</b>
-  <ol>
-    <li><b>🖐 Крутити</b> — обертайте модель пальцем або мишкою, щипок / колесо — масштаб.</li>
-    <li><b>📍 Коментар</b> — торкніться потрібного місця на прикрасі й напишіть, що змінити. З'явиться жовта мітка з номером.</li>
-    <li><b>✏️ Маркер</b> — ведіть по моделі, щоб обвести чи позначити ділянку червоним.</li>
-    <li><b>↩</b> — скасувати останню дію, <b>🗑</b> — стерти все.</li>
-    <li>Коли закінчите — натисніть <b>📤 Надіслати правки</b>. Посилання з усіма вашими позначками скопіюється (або відкриється меню «Поділитися» на телефоні). <b>Просто надішліть це посилання майстру</b> у месенджер.</li>
-  </ol>
-  <p style="opacity:.7;font-size:13px">Правки зберігаються лише у вашому посиланні — ніхто інший їх не бачить і не може змінити модель.</p>
-  <div class="row"><button id="helpOk" class="pri">Зрозуміло</button></div></div></div>
+<div class="hint">Крутіть мишкою / пальцем · колесо або щипок — масштаб</div>
 <script>
-const mv=document.getElementById('mv'), hint=document.getElementById('hint'), toast=document.getElementById('toast');
-const HINTS={orbit:'Крутіть мишкою / пальцем · колесо або щипок — масштаб',pin:'Торкніться моделі, щоб залишити коментар у цьому місці',draw:'Ведіть по моделі, щоб малювати маркером'};
-mv.addEventListener('load',()=>{
-  for(const m of mv.model.materials){const p=m.pbrMetallicRoughness;p.setBaseColorFactor([0.95,0.95,0.96,1]);p.setMetallicFactor(1);p.setRoughnessFactor(0.18);}
-});
-
-// data: {p:[[x,y,z,nx,ny,nz,text]], s:[[x,y,z,...flat]]}
-let data={p:[],s:[]}, history=[], mode='orbit', hs=0;
-const r=v=>Math.round(v*1e5)/1e5;
-function say(t){toast.textContent=t;toast.classList.add('show');clearTimeout(say.t);say.t=setTimeout(()=>toast.classList.remove('show'),2200)}
-function setMode(m){
-  mode=m;document.querySelectorAll('.bar [data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
-  mv.classList.toggle('draw',m==='draw');mv.classList.toggle('pin',m==='pin');
-  if(m==='orbit'){mv.setAttribute('camera-controls','');}else{mv.removeAttribute('camera-controls');mv.removeAttribute('auto-rotate');}
-  hint.textContent=HINTS[m];
-}
-document.querySelectorAll('.bar [data-m]').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
-setMode('orbit');
-
-function render(){
-  mv.querySelectorAll('[slot^=hotspot]').forEach(e=>e.remove());hs=0;
-  data.p.forEach((p,i)=>{
-    const b=document.createElement('button');b.className='pin';b.slot='hotspot-'+(hs++);
-    b.dataset.position=p.slice(0,3).join(' ')+'m';b.dataset.normal=p.slice(3,6).join(' ')+'m';
-    b.innerHTML=(i+1)+'<span class="lbl"></span>';b.querySelector('.lbl').textContent=p[6];
-    mv.appendChild(b);
+  const mv=document.getElementById('mv');
+  mv.addEventListener('load',()=>{
+    for(const m of mv.model.materials){
+      const p=m.pbrMetallicRoughness;
+      p.setBaseColorFactor([0.95,0.95,0.96,1]);
+      p.setMetallicFactor(1); p.setRoughnessFactor(0.18);
+    }
   });
-  data.s.forEach(s=>{for(let i=0;i<s.length;i+=3)addDot(s[i],s[i+1],s[i+2])});
-  save();
-}
-function addDot(x,y,z){const d=document.createElement('div');d.className='dot';d.slot='hotspot-'+(hs++);d.dataset.position=`${x}m ${y}m ${z}m`;mv.appendChild(d)}
-function hit(e){const b=mv.getBoundingClientRect();return mv.positionAndNormalFromPoint(e.clientX-b.left,e.clientY-b.top)}
-
-let stroke=null,last=null;
-mv.addEventListener('pointerdown',e=>{
-  if(mode==='pin'){
-    const h=hit(e);if(!h)return;
-    ask(t=>{history.push(JSON.stringify(data));
-    data.p.push([r(h.position.x),r(h.position.y),r(h.position.z),r(h.normal.x),r(h.normal.y),r(h.normal.z),t]);render();});
-  }else if(mode==='draw'){
-    history.push(JSON.stringify(data));stroke=[];data.s.push(stroke);last=null;mv.setPointerCapture(e.pointerId);move(e);
-  }
-});
-function move(e){
-  if(!stroke)return;
-  if(last&&Math.hypot(e.clientX-last[0],e.clientY-last[1])<4)return;
-  const h=hit(e);if(!h)return;last=[e.clientX,e.clientY];
-  const x=r(h.position.x),y=r(h.position.y),z=r(h.position.z),n=stroke.length;
-  if(n){const px=stroke[n-3],py=stroke[n-2],pz=stroke[n-1],d=Math.hypot(x-px,y-py,z-pz),k=Math.min(8,Math.floor(d/0.00012));
-    for(let j=1;j<k;j++){const a=r(px+(x-px)*j/k),b=r(py+(y-py)*j/k),c=r(pz+(z-pz)*j/k);stroke.push(a,b,c);addDot(a,b,c)}}
-  stroke.push(x,y,z);addDot(x,y,z);
-}
-mv.addEventListener('pointermove',move);
-const end=()=>{if(stroke){if(!stroke.length){data.s.pop();history.pop()}stroke=null;save()}};
-mv.addEventListener('pointerup',end);mv.addEventListener('pointercancel',end);
-
-document.getElementById('undo').onclick=()=>{if(history.length){data=JSON.parse(history.pop());render()}};
-document.getElementById('clear').onclick=()=>{if((data.p.length||data.s.length)&&confirm('Видалити всі правки?')){history.push(JSON.stringify(data));data={p:[],s:[]};render()}};
-
-const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-const dec=s=>JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))));
-function save(){try{localStorage.setItem('jw-notes',JSON.stringify(data))}catch(e){}}
-document.getElementById('share').onclick=async()=>{
-  if(!data.p.length&&!data.s.length){say('Поки немає правок');return}
-  const url=location.origin+location.pathname+'#n='+enc(data);
-  if(navigator.share){try{await navigator.share({title:'Правки до прикраси',url});return}catch(e){}}
-  try{await navigator.clipboard.writeText(url);say('Посилання з правками скопійовано — надішліть його майстру')}catch(e){prompt('Скопіюйте це посилання:',url)}
-};
-
-function ask(cb){const m=document.getElementById('ask'),t=document.getElementById('askT');t.value='';m.classList.add('open');setTimeout(()=>t.focus(),50);
-  document.getElementById('askOk').onclick=()=>{m.classList.remove('open');if(t.value.trim())cb(t.value.trim())};
-  document.getElementById('askNo').onclick=()=>m.classList.remove('open');}
-const help=document.getElementById('help');
-document.getElementById('helpBtn').onclick=()=>help.classList.add('open');
-document.getElementById('helpOk').onclick=()=>{help.classList.remove('open');try{localStorage.setItem('jw-help','1')}catch(e){}};
-if(!location.hash&&!localStorage.getItem('jw-help'))help.classList.add('open');
-if(location.hash)say('Відкрито посилання з правками');
-// load: link with notes > local saved
-try{
-  const m=location.hash.match(/n=([^&]+)/);
-  if(m)data=dec(m[1]);else{const l=localStorage.getItem('jw-notes');if(l)data=JSON.parse(l)}
-}catch(e){}
-customElements.whenDefined('model-viewer').then(render);
 </script>
 </body>
 </html>
