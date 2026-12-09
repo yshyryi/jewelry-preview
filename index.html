@@ -15,13 +15,21 @@
   .bar button{background:none;border:0;color:#ddd;font-size:14px;padding:8px 11px;border-radius:9px;cursor:pointer;white-space:nowrap}
   .bar button.on{background:#e4e4e8;color:#111}
   .bar button:hover:not(.on){background:#ffffff18}
-  .dot{width:6px;height:6px;border-radius:50%;background:#ff3b5c;border:0;padding:0;pointer-events:none;transform:translate(-50%,-50%)}
+  .dot{width:7px;height:7px;border-radius:50%;background:#ff3b5c;border:0;padding:0;pointer-events:none;transform:translate(-50%,-50%)}
   .dot[data-visible=false]{opacity:0}
   .pin{width:24px;height:24px;border-radius:50%;background:#ffcc33;color:#111;border:2px solid #fff;font:600 12px system-ui;padding:0;cursor:pointer;position:relative}
   .pin[data-visible=false]{opacity:.25}
   .pin .lbl{position:absolute;left:30px;top:50%;transform:translateY(-50%);background:#111e;color:#eee;font:400 13px system-ui;padding:6px 9px;border-radius:8px;white-space:pre-wrap;width:max-content;max-width:220px;text-align:left;pointer-events:none}
   .toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#e4e4e8;color:#111;padding:8px 14px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none}
   .toast.show{opacity:1}
+  .modal{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;z-index:10;padding:16px}
+  .modal.open{display:flex}
+  .card{background:#1d1d22;border:1px solid #3a3a40;border-radius:14px;padding:18px;max-width:440px;width:100%;font-size:14px;line-height:1.45}
+  .card ol{padding-left:20px;margin:10px 0}.card li{margin-bottom:6px}
+  .card textarea{width:100%;box-sizing:border-box;margin:10px 0;background:#111;color:#eee;border:1px solid #444;border-radius:8px;padding:8px;font:14px system-ui}
+  .row{display:flex;gap:8px;justify-content:flex-end}
+  .row button{background:#333;color:#eee;border:0;border-radius:8px;padding:8px 14px;font-size:14px;cursor:pointer}
+  .row button.pri{background:#e4e4e8;color:#111}
   @media (max-width:520px){.bar button{padding:8px 7px;font-size:13px}.bar .t{display:none}}
 </style>
 </head>
@@ -37,9 +45,23 @@
   <button data-m="draw">✏️<span class="t"> Маркер</span></button>
   <button id="undo" title="Скасувати">↩</button>
   <button id="clear" title="Очистити все">🗑</button>
+  <button id="helpBtn" title="Інструкція">❔</button>
   <button id="share">📤<span class="t"> Надіслати правки</span></button>
 </div>
 <div class="toast" id="toast"></div>
+<div class="modal" id="ask"><div class="card"><b>Коментар до цього місця</b>
+  <textarea id="askT" rows="3" placeholder="Напр.: зробити тоншим, прибрати цю лінію…"></textarea>
+  <div class="row"><button id="askNo">Скасувати</button><button id="askOk" class="pri">Додати</button></div></div></div>
+<div class="modal" id="help"><div class="card"><b>Як залишити правки</b>
+  <ol>
+    <li><b>🖐 Крутити</b> — обертайте модель пальцем або мишкою, щипок / колесо — масштаб.</li>
+    <li><b>📍 Коментар</b> — торкніться потрібного місця на прикрасі й напишіть, що змінити. З'явиться жовта мітка з номером.</li>
+    <li><b>✏️ Маркер</b> — ведіть по моделі, щоб обвести чи позначити ділянку червоним.</li>
+    <li><b>↩</b> — скасувати останню дію, <b>🗑</b> — стерти все.</li>
+    <li>Коли закінчите — натисніть <b>📤 Надіслати правки</b>. Посилання з усіма вашими позначками скопіюється (або відкриється меню «Поділитися» на телефоні). <b>Просто надішліть це посилання майстру</b> у месенджер.</li>
+  </ol>
+  <p style="opacity:.7;font-size:13px">Правки зберігаються лише у вашому посиланні — ніхто інший їх не бачить і не може змінити модель.</p>
+  <div class="row"><button id="helpOk" class="pri">Зрозуміло</button></div></div></div>
 <script>
 const mv=document.getElementById('mv'), hint=document.getElementById('hint'), toast=document.getElementById('toast');
 const HINTS={orbit:'Крутіть мишкою / пальцем · колесо або щипок — масштаб',pin:'Торкніться моделі, щоб залишити коментар у цьому місці',draw:'Ведіть по моделі, щоб малювати маркером'};
@@ -78,9 +100,8 @@ let stroke=null,last=null;
 mv.addEventListener('pointerdown',e=>{
   if(mode==='pin'){
     const h=hit(e);if(!h)return;
-    const t=prompt('Ваш коментар:');if(!t)return;
-    history.push(JSON.stringify(data));
-    data.p.push([r(h.position.x),r(h.position.y),r(h.position.z),r(h.normal.x),r(h.normal.y),r(h.normal.z),t]);render();
+    ask(t=>{history.push(JSON.stringify(data));
+    data.p.push([r(h.position.x),r(h.position.y),r(h.position.z),r(h.normal.x),r(h.normal.y),r(h.normal.z),t]);render();});
   }else if(mode==='draw'){
     history.push(JSON.stringify(data));stroke=[];data.s.push(stroke);last=null;mv.setPointerCapture(e.pointerId);move(e);
   }
@@ -89,7 +110,10 @@ function move(e){
   if(!stroke)return;
   if(last&&Math.hypot(e.clientX-last[0],e.clientY-last[1])<4)return;
   const h=hit(e);if(!h)return;last=[e.clientX,e.clientY];
-  const x=r(h.position.x),y=r(h.position.y),z=r(h.position.z);stroke.push(x,y,z);addDot(x,y,z);
+  const x=r(h.position.x),y=r(h.position.y),z=r(h.position.z),n=stroke.length;
+  if(n){const px=stroke[n-3],py=stroke[n-2],pz=stroke[n-1],d=Math.hypot(x-px,y-py,z-pz),k=Math.min(8,Math.floor(d/0.00012));
+    for(let j=1;j<k;j++){const a=r(px+(x-px)*j/k),b=r(py+(y-py)*j/k),c=r(pz+(z-pz)*j/k);stroke.push(a,b,c);addDot(a,b,c)}}
+  stroke.push(x,y,z);addDot(x,y,z);
 }
 mv.addEventListener('pointermove',move);
 const end=()=>{if(stroke){if(!stroke.length){data.s.pop();history.pop()}stroke=null;save()}};
@@ -108,6 +132,14 @@ document.getElementById('share').onclick=async()=>{
   try{await navigator.clipboard.writeText(url);say('Посилання з правками скопійовано — надішліть його майстру')}catch(e){prompt('Скопіюйте це посилання:',url)}
 };
 
+function ask(cb){const m=document.getElementById('ask'),t=document.getElementById('askT');t.value='';m.classList.add('open');setTimeout(()=>t.focus(),50);
+  document.getElementById('askOk').onclick=()=>{m.classList.remove('open');if(t.value.trim())cb(t.value.trim())};
+  document.getElementById('askNo').onclick=()=>m.classList.remove('open');}
+const help=document.getElementById('help');
+document.getElementById('helpBtn').onclick=()=>help.classList.add('open');
+document.getElementById('helpOk').onclick=()=>{help.classList.remove('open');try{localStorage.setItem('jw-help','1')}catch(e){}};
+if(!location.hash&&!localStorage.getItem('jw-help'))help.classList.add('open');
+if(location.hash)say('Відкрито посилання з правками');
 // load: link with notes > local saved
 try{
   const m=location.hash.match(/n=([^&]+)/);
