@@ -18,5 +18,15 @@
   environment-image="neutral" exposure="1.1" shadow-intensity="0"
   tone-mapping="neutral" min-camera-orbit="auto auto 0.5%" interaction-prompt="none" orientation="0 90deg 0" auto-rotate auto-rotate-delay="1500" rotation-per-second="25deg"></model-viewer>
 <div class="hint">Крутіть мишкою / пальцем · колесо або щипок — масштаб</div>
+<script>
+  const mv=document.getElementById('mv');
+  mv.addEventListener('load',()=>{
+    for(const m of mv.model.materials){
+      const p=m.pbrMetallicRoughness;
+      p.setBaseColorFactor([0.95,0.95,0.96,1]);
+      p.setMetallicFactor(1); p.setRoughnessFactor(0.18);
+    }
+  });
+</script>
 </body>
 </html>
