@@ -6,7 +6,7 @@
 <title>Прикраса — 3D прев'ю</title>
 <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
 <style>
-  html,body{margin:0;height:100%;background:radial-gradient(circle at 50% 40%,#fafafa,#d9d9dc);font-family:system-ui,sans-serif;color:#333}
+  html,body{margin:0;height:100%;background:radial-gradient(circle at 50% 40%,#2a2a2e,#0c0c0e);font-family:system-ui,sans-serif;color:#ddd}
   model-viewer{width:100%;height:100%;--poster-color:transparent}
   .hint{position:fixed;bottom:16px;left:0;right:0;text-align:center;font-size:14px;opacity:.7;pointer-events:none}
   h1{position:fixed;top:12px;left:16px;margin:0;font-size:16px;font-weight:500;opacity:.8}
@@ -15,8 +15,8 @@
 <body>
 <h1>Перший скетч · прев'ю</h1>
 <model-viewer id="mv" src="model.glb" camera-controls touch-action="pan-y"
-  environment-image="neutral" exposure="1.1" shadow-intensity="0.6"
-  tone-mapping="neutral" min-camera-orbit="auto auto 0.5%" interaction-prompt="none"></model-viewer>
+  environment-image="neutral" exposure="1.1" shadow-intensity="0"
+  tone-mapping="neutral" min-camera-orbit="auto auto 0.5%" interaction-prompt="none" orientation="0 90deg 0" auto-rotate auto-rotate-delay="1500" rotation-per-second="25deg"></model-viewer>
 <div class="hint">Крутіть мишкою / пальцем · колесо або щипок — масштаб</div>
 <script>
   const mv=document.getElementById('mv');
