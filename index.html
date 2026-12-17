@@ -22,9 +22,11 @@
   const mv=document.getElementById('mv');
   mv.addEventListener('load',()=>{
     for(const m of mv.model.materials){
-      const p=m.pbrMetallicRoughness;
-      p.setBaseColorFactor([0.95,0.95,0.96,1]);
-      p.setMetallicFactor(1); p.setRoughnessFactor(0.18);
+      try{
+        const p=m.pbrMetallicRoughness;
+        p.setBaseColorFactor([0.95,0.95,0.96,1]);
+        p.setMetallicFactor(1); p.setRoughnessFactor(0.18);
+      }catch(e){console.warn('material override failed',e)}
     }
   });
 </script>
