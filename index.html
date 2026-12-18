@@ -6,7 +6,7 @@
 <title>Прикраса — 3D прев'ю</title>
 <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
 <style>
-  html,body{margin:0;height:100%;background:radial-gradient(circle at 50% 40%,#2a2a2e,#0c0c0e);font-family:system-ui,sans-serif;color:#ddd}
+  html,body{margin:0;height:100%;background:radial-gradient(circle at 50% 40%,#1c1c1f,#050506);font-family:system-ui,sans-serif;color:#ddd}
   model-viewer{width:100%;height:100%;--poster-color:transparent}
   .hint{position:fixed;bottom:16px;left:0;right:0;text-align:center;font-size:14px;opacity:.7;pointer-events:none}
   h1{position:fixed;top:12px;left:16px;margin:0;font-size:16px;font-weight:500;opacity:.8}
@@ -15,7 +15,7 @@
 <body>
 <h1>Перший скетч · прев'ю</h1>
 <model-viewer id="mv" src="model.glb?v=fa6dbf7b" camera-controls touch-action="pan-y"
-  environment-image="neutral" exposure="1.0" shadow-intensity="0"
+  environment-image="studio.hdr?v=12e26cbb" exposure="1.3" shadow-intensity="0"
   tone-mapping="neutral" min-camera-orbit="auto auto 0.5%" interaction-prompt="none" orientation="0 90deg 0" auto-rotate auto-rotate-delay="1500" rotation-per-second="25deg"></model-viewer>
 <div class="hint">Крутіть мишкою / пальцем · колесо або щипок — масштаб</div>
 <script>
@@ -24,8 +24,8 @@
     for(const m of mv.model.materials){
       try{
         const p=m.pbrMetallicRoughness;
-        p.setBaseColorFactor([0.7,0.69,0.67,1]);
-        p.setMetallicFactor(1); p.setRoughnessFactor(0.26);
+        p.setBaseColorFactor([0.95,0.936,0.9,1]);
+        p.setMetallicFactor(1); p.setRoughnessFactor(0.18);
       }catch(e){console.warn('material override failed',e)}
     }
   });
