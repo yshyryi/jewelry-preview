@@ -7,28 +7,88 @@
 <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
 <style>
   html,body{margin:0;height:100%;background:radial-gradient(circle at 50% 40%,#1c1c1f,#050506);font-family:system-ui,sans-serif;color:#ddd}
-  model-viewer{width:100%;height:100%;--poster-color:transparent}
+  model-viewer{width:100%;height:100%;--poster-color:transparent;--min-hotspot-opacity:1}
   .hint{position:fixed;bottom:16px;left:0;right:0;text-align:center;font-size:14px;opacity:.7;pointer-events:none}
   h1{position:fixed;top:12px;left:16px;margin:0;font-size:16px;font-weight:500;opacity:.8}
+  .dot{width:8px;height:8px;border-radius:50%;border:none;background:#e8b84a;padding:0;box-shadow:0 0 0 1px rgba(0,0,0,.6);pointer-events:none}
+  .dim{background:rgba(10,10,12,.78);color:#f3d48a;border:1px solid rgba(232,184,74,.5);border-radius:5px;padding:3px 7px;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none;transform:translate(-50%,-50%)}
+  svg#lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  svg#lines line{stroke:#e8b84a;stroke-width:1.5;stroke-opacity:.9}
+  .mats{position:fixed;top:10px;right:132px;display:flex;gap:10px;background:rgba(10,10,12,.5);padding:6px 10px;border-radius:8px;align-items:center;font-size:13px}
+  .mat{width:22px;height:22px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0;box-shadow:0 0 0 1px rgba(0,0,0,.6)}
+  .mat.clay{background:radial-gradient(circle at 35% 30%,#b9b4ab,#6e6a64)}
+  .mat.silver{background:radial-gradient(circle at 35% 30%,#ffffff,#9a9a9c 55%,#4a4a4e)}
+  .mat.on{border-color:#e8b84a}
+  .ctl{position:fixed;top:10px;right:14px;font-size:14px;display:flex;align-items:center;gap:6px;background:rgba(10,10,12,.5);padding:6px 10px;border-radius:8px;cursor:pointer;user-select:none}
+  .ctl input{accent-color:#e8b84a}
+  .sizes{position:fixed;top:48px;right:14px;font-size:13px;opacity:.75;text-align:right;line-height:1.5;font-variant-numeric:tabular-nums}
+  @media (max-width:560px){h1{font-size:13px;max-width:38vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;top:14px}.mats{right:112px}.ctl{font-size:13px}}
+  body.nodims .dot,body.nodims .dim,body.nodims svg#lines{display:none}
 </style>
 </head>
 <body>
 <h1>Перший скетч · прев'ю</h1>
 <model-viewer id="mv" src="model.glb?v=0f75c985" camera-controls touch-action="pan-y"
   environment-image="studio-adf0232e.hdr" exposure="0.85" shadow-intensity="0"
-  tone-mapping="neutral" min-camera-orbit="auto auto 0.5%" interaction-prompt="none" orientation="0 90deg 0" auto-rotate auto-rotate-delay="1500" rotation-per-second="25deg"></model-viewer>
+  tone-mapping="neutral" min-camera-orbit="auto auto 0.5%" interaction-prompt="none" orientation="0 90deg 0" camera-orbit="0deg 90deg 0.068m" max-camera-orbit="auto auto 0.14m" auto-rotate auto-rotate-delay="1500" rotation-per-second="25deg">
+  <button slot="hotspot-w0" class="dot"></button>
+  <button slot="hotspot-w1" class="dot"></button>
+  <button slot="hotspot-wl" class="dim"></button>
+  <button slot="hotspot-h0" class="dot"></button>
+  <button slot="hotspot-h1" class="dot"></button>
+  <button slot="hotspot-hl" class="dim"></button>
+  <button slot="hotspot-t0" class="dot"></button>
+  <button slot="hotspot-t1" class="dot"></button>
+  <button slot="hotspot-tl" class="dim"></button>
+  <svg id="lines"><line id="lw"/><line id="lh"/><line id="lt"/></svg>
+</model-viewer>
+<div class="mats"><button class="mat clay on" data-mat="clay" title="Глина"></button><button class="mat silver" data-mat="silver" title="Срібло"></button></div>
+<label class="ctl"><input type="checkbox" id="dims" checked> Розміри</label>
+<div class="sizes" id="sizes"></div>
 <div class="hint">Крутіть мишкою / пальцем · колесо або щипок — масштаб</div>
 <script>
   const mv=document.getElementById('mv');
-  mv.addEventListener('load',()=>{
+  const mm=v=>(v*1000).toFixed(1).replace('.',',')+' мм';
+  const MATS={clay:{base:[0.55,0.53,0.50,1],metal:0,rough:0.8,exp:0.85},silver:{base:[0.95,0.936,0.9,1],metal:0.95,rough:0.26,exp:0.65}};
+  function applyMat(name){
+    const d=MATS[name]; if(!d||!mv.model) return;
     for(const m of mv.model.materials){
-      try{
-        const p=m.pbrMetallicRoughness;
-        p.setBaseColorFactor([0.55,0.53,0.50,1]);
-        p.setMetallicFactor(0); p.setRoughnessFactor(0.8);
-      }catch(e){console.warn('material override failed',e)}
+      try{const p=m.pbrMetallicRoughness; p.setBaseColorFactor(d.base); p.setMetallicFactor(d.metal); p.setRoughnessFactor(d.rough);}
+      catch(e){console.warn('material override failed',e)}
     }
+    mv.exposure=d.exp;
+    document.querySelectorAll('.mat').forEach(b=>b.classList.toggle('on',b.dataset.mat===name));
+  }
+  document.querySelectorAll('.mat').forEach(b=>b.addEventListener('click',()=>applyMat(b.dataset.mat)));
+  mv.addEventListener('load',()=>{
+    applyMat('clay');
+    const c=mv.getBoundingBoxCenter(), s=mv.getDimensions();
+    const x2=s.x/2, y2=s.y/2, z2=s.z/2, pad=0.0014;
+    const P=(x,y,z)=>`${x} ${y} ${z}`;
+    const set=(n,p)=>mv.updateHotspot({name:'hotspot-'+n,position:p});
+    // ширина — під моделлю, спереду
+    set('w0',P(c.x-x2,c.y-y2-pad,c.z+z2)); set('w1',P(c.x+x2,c.y-y2-pad,c.z+z2)); set('wl',P(c.x,c.y-y2-pad,c.z+z2));
+    // висота — праворуч від моделі, спереду
+    set('h0',P(c.x+x2+pad,c.y-y2,c.z+z2)); set('h1',P(c.x+x2+pad,c.y+y2,c.z+z2)); set('hl',P(c.x+x2+pad,c.y,c.z+z2));
+    // товщина — правий нижній кут, уздовж глибини
+    set('t0',P(c.x+x2+pad,c.y-y2-pad,c.z-z2)); set('t1',P(c.x+x2+pad,c.y-y2-pad,c.z+z2)); set('tl',P(c.x+x2+pad,c.y-y2-pad,c.z));
+    mv.querySelector('[slot=hotspot-wl]').textContent=mm(s.x);
+    mv.querySelector('[slot=hotspot-hl]').textContent=mm(s.y);
+    mv.querySelector('[slot=hotspot-tl]').textContent=mm(s.z);
+    document.getElementById('sizes').innerHTML=`ширина ${mm(s.x)}<br>висота ${mm(s.y)}<br>товщина ${mm(s.z)}`;
+    const L=[['lw','w0','w1'],['lh','h0','h1'],['lt','t0','t1']].map(([l,a,b])=>[document.getElementById(l),'hotspot-'+a,'hotspot-'+b]);
+    const draw=()=>{
+      for(const [ln,a,b] of L){
+        const A=mv.queryHotspot(a),B=mv.queryHotspot(b);
+        if(!A||!B) continue;
+        ln.setAttribute('x1',A.canvasPosition.x); ln.setAttribute('y1',A.canvasPosition.y);
+        ln.setAttribute('x2',B.canvasPosition.x); ln.setAttribute('y2',B.canvasPosition.y);
+      }
+      requestAnimationFrame(draw);
+    };
+    draw();
   });
+  document.getElementById('dims').addEventListener('change',e=>document.body.classList.toggle('nodims',!e.target.checked));
 </script>
 </body>
 </html>
