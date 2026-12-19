@@ -15,7 +15,7 @@
 <body>
 <h1>Перший скетч · прев'ю</h1>
 <model-viewer id="mv" src="model.glb?v=2c933725" camera-controls touch-action="pan-y"
-  environment-image="studio-adf0232e.hdr" exposure="0.65" shadow-intensity="0"
+  environment-image="studio-adf0232e.hdr" exposure="0.85" shadow-intensity="0"
   tone-mapping="neutral" min-camera-orbit="auto auto 0.5%" interaction-prompt="none" orientation="0 90deg 0" auto-rotate auto-rotate-delay="1500" rotation-per-second="25deg"></model-viewer>
 <div class="hint">Крутіть мишкою / пальцем · колесо або щипок — масштаб</div>
 <script>
@@ -24,8 +24,8 @@
     for(const m of mv.model.materials){
       try{
         const p=m.pbrMetallicRoughness;
-        p.setBaseColorFactor([0.95,0.936,0.9,1]);
-        p.setMetallicFactor(0.95); p.setRoughnessFactor(0.26);
+        p.setBaseColorFactor([0.55,0.53,0.50,1]);
+        p.setMetallicFactor(0); p.setRoughnessFactor(0.8);
       }catch(e){console.warn('material override failed',e)}
     }
   });
